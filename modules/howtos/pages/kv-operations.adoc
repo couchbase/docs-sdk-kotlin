@@ -260,6 +260,7 @@ include::example$KvBasic.kt[tag=pessimisticLocking,indent=0]
 ----
 <1> The lock is automatically released (unlocked) after this duration.
 The lock time can be as short as 1 second, or as long as 30 seconds.
+If you specify 0, or more than 30 seconds, the server uses its default lock time of 15 seconds.
 <2> `replace` automatically releases the lock.
 Alternatively, you can release the lock by calling `unlock`.
 
