@@ -1,5 +1,5 @@
-= Client Settings for the Java SDK
-:description: pass:q[The `ClusterEnvironment` class enables you to configure Java SDK options for security, timeouts, reliability, and performance.]
+= Client Settings for the Kotlin SDK
+:description: pass:q[The `ClusterEnvironment` class enables you to configure Kotlin SDK options for security, timeouts, reliability, and performance.]
 :nav-title: Client Settings
 :page-topic-type: reference
 :page-aliases: ROOT:client-settings, ROOT:env-config
@@ -641,3 +641,66 @@ You are responsible for stopping it after it is no longer needed.
 // section on wide area network support
 
 include::{version-common}@sdk:shared:partial$client-settings-wide-network.adoc[]
+
+[#configuration-profiles]
+== Configuration Profiles
+
+A configuration profile sets several client settings at once, for a common use case.
+It replaces the current values of the settings it covers, and leaves the others unchanged.
+
+CAUTION: Configuration profiles are a xref:project-docs:compatibility.adoc#interface-stability[Volatile API], and may change.
+
+[#wan-development]
+=== WAN Development
+
+The `wan-development` profile sets longer timeouts, for development or for a network with high latency.
+
+.Applying the WAN Development profile
+[source,kotlin]
+----
+include::example$ConfigurationProfiles.kt[tag=wan-development,indent=0]
+----
+
+To use a different value for one of these timeouts, set it after `applyProfile`, as this example does for `queryTimeout`.
+
+System Property: `com.couchbase.env.applyProfile`
+
+If you apply the profile with the system property, it also replaces any values that you set in code for these timeouts.
+
+.Timeouts in the WAN Development profile
+[cols="4,3,3"]
+|===
+| Setting | Default | With the Profile
+
+| `connectTimeout`
+| 10s
+| 20s
+
+| `kvTimeout`
+| 2.5s
+| 20s
+
+| `kvDurableTimeout`
+| 10s
+| 20s
+
+| `viewTimeout`
+| 75s
+| 120s
+
+| `queryTimeout`
+| 75s
+| 120s
+
+| `analyticsTimeout`
+| 75s
+| 120s
+
+| `searchTimeout`
+| 75s
+| 120s
+
+| `managementTimeout`
+| 75s
+| 120s
+|===
