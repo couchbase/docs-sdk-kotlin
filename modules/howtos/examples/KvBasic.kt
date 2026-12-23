@@ -95,6 +95,17 @@ private suspend fun get(collection: Collection) {
 // end::get[]
 }
 
+private suspend fun getOrNull(collection: Collection) {
+// tag::getOrNull[]
+    val result: GetResult? = collection.getOrNull(id = "alice")
+    if (result == null) {
+        println("The document does not exist.")
+    } else {
+        println(result.contentAs<Map<String, Any?>>())
+    }
+// end::getOrNull[]
+}
+
 private suspend fun upsertWithExpiry(collection: Collection) {
 // tag::upsertWithExpiry[]
     collection.upsert(
