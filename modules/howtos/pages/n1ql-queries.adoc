@@ -185,6 +185,22 @@ To run a read-only query, pass `readonly = true` to the `query` method, like thi
 include::example$Query.kt[tag=readOnly,indent=0]
 ----
 
+[#timeout]
+== Timeout
+
+To set how long the SDK waits for a query, pass a `CommonOptions` object with a `timeout` as the `common` parameter of the `query` method.
+If you do not set a timeout, the SDK uses the `queryTimeout` client setting, which is 75 seconds by default.
+
+[source,kotlin]
+----
+include::example$Query.kt[tag=timeout,indent=0]
+----
+
+When the time runs out, the SDK throws a `TimeoutException`.
+If the query is read-only, this is an `UnambiguousTimeoutException`, and no data was changed.
+For any other query it can be an `AmbiguousTimeoutException`, which means the statement might have changed data.
+Check the data before you run the statement again.
+
 [#scan-consistency]
 == Scan Consistency
 
