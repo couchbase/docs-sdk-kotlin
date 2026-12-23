@@ -32,7 +32,7 @@ include::example$Query.kt[tag=simpleQueryDefaultCollection,indent=0]
 ----
 <1> The `query` method returns a `Flow<QueryFlowItem>`.
 Nothing happens until you collect the flow.
-Calling `execute` is an easy way to collect the flow.
+Calling `execute` is an easy way to collect the flow and turn it into a `QueryResult`.
 
 [#open-bucket-before-query]
 [CAUTION]
