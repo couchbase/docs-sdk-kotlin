@@ -31,10 +31,10 @@
 // * xref:howtos:provisioning-cluster-resources.adoc[Provisioning Cluster Resources]
 // ** xref:howtos:sdk-user-management-example.adoc[User Management]
 
-// .Errors & Diagnostics
+.Errors & Diagnostics
 // * xref:howtos:error-handling.adoc[Handling Errors]
 // * xref:howtos:collecting-information-and-logging.adoc[Logging]
-// * xref:howtos:health-check.adoc[Health Check]
+* xref:howtos:health-check.adoc[Health Check]
 // * Observability
 // ** xref:howtos:slow-operations-logging.adoc[Slow Operations Logging]
 // ** xref:howtos:observability-metrics.adoc[Metrics Reporting]
