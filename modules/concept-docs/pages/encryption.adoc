@@ -1,3 +1,25 @@
-include::project-docs:partial$attributes.adoc[]
+= Field Level Encryption
+:description: Fields within a document can be securely encrypted by the SDK, to support FIPS-140-2 compliance.
+:page-edition: Enterprise Edition
+:page-aliases: ROOT:encryption.adoc
 
-include::{version-common}@sdk:pages:partial$encryption.adoc[]
+[abstract]
+{description}
+
+Client-side implementation of Field Level Encryption is available in the
+xref:cxx-sdk:howtos:encrypting-using-sdk.adoc[{cpp}],
+xref:dotnet-sdk:howtos:encrypting-using-sdk.adoc[.NET],
+xref:go-sdk:howtos:encrypting-using-sdk.adoc[Go],
+xref:java-sdk:howtos:encrypting-using-sdk.adoc[Java],
+xref:nodejs-sdk:howtos:encrypting-using-sdk.adoc[Node.js],
+and xref:python-sdk:howtos:encrypting-using-sdk.adoc[Python] SDKs.
+
+
+[TIP]
+.Native Encryption at Rest
+====
+Couchbase Server Enterprise Edition 8.0 and later can encrypt the data it writes to disk, with no changes to your application.
+xref:server:learn:security/native-encryption-at-rest-overview.adoc[Encryption at rest] covers all data in non-ephemeral buckets, as well as logs, configuration data, and audit data.
+
+Capella encrypts cluster storage at rest by default, and you can xref:cloud:security:cmek.adoc[manage the keys yourself].
+====
