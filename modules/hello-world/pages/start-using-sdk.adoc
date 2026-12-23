@@ -146,7 +146,7 @@ This version of the example assumes you are connecting to a https://docs.couchba
 
 Before running the example:
 
-* Replace the `address` variable with the address of your Capella cluster.
+* Replace the `address` variable with the xref:cloud:get-started:connect.adoc[address of your Capella cluster].
 
 * Replace the `username` and `password` arguments with credentials for a cluster user that can read the `travel-sample` bucket.
 
