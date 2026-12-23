@@ -149,6 +149,21 @@ include::{version-common}@sdk:shared:partial$managing-connections.adoc[tag=cng-l
 
 
 
+include::{version-common}@sdk:shared:partial$auth-overview.adoc[tag=jwt-auth]
+
+[source,kotlin]
+----
+include::example$ConnectSnippets.kt[tag=jwt-connect,indent=0]
+----
+
+include::{version-common}@sdk:shared:partial$auth-overview.adoc[tag=jwt-refresh]
+
+[source,kotlin]
+----
+include::example$ConnectSnippets.kt[tag=jwt-refresh,indent=0]
+----
+
+
 [#client-settings]
 == Client Settings
 [abstract]
