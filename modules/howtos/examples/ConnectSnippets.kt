@@ -17,6 +17,7 @@
 @file:Suppress("UNUSED_VARIABLE", "unused")
 
 import com.couchbase.client.core.env.IoConfig
+import com.couchbase.client.core.env.JwtAuthenticator
 import com.couchbase.client.core.service.ServiceType
 import com.couchbase.client.kotlin.Cluster
 import com.couchbase.client.kotlin.env.ClusterEnvironment
@@ -58,4 +59,20 @@ fun connectBuilder() {
 
     val cluster = Cluster.connect(connectionString, username, password, envBuilder)
 // end::builder[]
+}
+
+private fun getToken(): String = "your-jwt"
+
+fun connectJwt() {
+// tag::jwt-connect[]
+    // Replace getToken() with code that gets a token from your identity provider.
+    val cluster = Cluster.connect(
+        "couchbases://your-ip",
+        JwtAuthenticator.create(getToken()),
+    )
+// end::jwt-connect[]
+
+// tag::jwt-refresh[]
+    cluster.authenticator = JwtAuthenticator.create(getToken())
+// end::jwt-refresh[]
 }
