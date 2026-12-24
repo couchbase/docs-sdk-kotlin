@@ -171,11 +171,11 @@ Gets the bootstrap node list from a DNS SRV record.
 See the xref:howtos:managing-connections.adoc#using-dns-srv-records[Connection Management] section for more information on how to use it properly.
 
 Name: *Mutation Tokens Enabled*::
-Builder Method: `IoConfig.mutationTokensEnabled(boolean)`
+Builder Method: `IoConfig.enableMutationTokens(boolean)`
 +
 Default:  `true`
 +
-System Property: `com.couchbase.env.io.mutationTokensEnabled`
+System Property: `com.couchbase.env.io.enableMutationTokens`
 +
 Mutation tokens allow enhanced durability requirements as well as advanced {sqlpp} (formerly N1QL) querying capabilities.
 Set this to `false` if you do not require these features and wish to avoid the associated overhead.
