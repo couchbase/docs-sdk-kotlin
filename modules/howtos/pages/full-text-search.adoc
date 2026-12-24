@@ -35,7 +35,7 @@ The examples on this page use the `travel-sample` and `beer-sample` xref:{versio
 
 This example searches for documents that have the word "pool" in one of the indexed fields.
 
-If you want to run this example, first create an index called `travel-sample-index` on the `travel-sample` bucket.
+If you want to run this example, first create a global index called `travel-sample-index` on the `travel-sample` bucket, by sending a xref:{version-server}@server:search:create-search-index-rest-api.adoc[Search index definition] to `PUT /api/index/travel-sample-index`.
 Then run:
 
 [source,kotlin]
@@ -537,6 +537,8 @@ A mixed mode search always uses logical `OR` to combine the vector and non-vecto
 ==== Textual Search
 
 Note that `cluster.search()` and `scope.search()` also work with traditional Search queries, without vector search.
+
+This example searches from a scope, so it needs a scoped index called `travel-sample-index`.
 
 .Traditional Textual Search
 [source,kotlin]
