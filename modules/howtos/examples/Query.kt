@@ -15,11 +15,13 @@
  */
 
 import com.couchbase.client.kotlin.Cluster
+import com.couchbase.client.kotlin.CommonOptions
 import com.couchbase.client.kotlin.Scope
 import com.couchbase.client.kotlin.kv.MutationResult
 import com.couchbase.client.kotlin.kv.MutationState
 import com.couchbase.client.kotlin.query.*
 import java.util.*
+import kotlin.time.Duration.Companion.seconds
 
 private suspend fun simpleQueryDefaultCollection(cluster: Cluster) {
 // tag::simpleQueryDefaultCollection[]
@@ -160,6 +162,17 @@ private suspend fun readOnly(cluster: Cluster) {
         )
         .execute()
 // end::readOnly[]
+}
+
+private suspend fun timeout(cluster: Cluster) {
+// tag::timeout[]
+    val queryResult: QueryResult = cluster
+        .query(
+            statement = "SELECT * FROM `travel-sample` LIMIT 10",
+            common = CommonOptions(timeout = 10.seconds),
+        )
+        .execute()
+// end::timeout[]
 }
 
 private suspend fun consistentWith(cluster: Cluster) {
