@@ -46,6 +46,8 @@ There is no relationship between collections in different scopes.
 Each collection belongs to exactly one scope.
 A collection's name is unique within the scope.
 
+include::{version-common}@sdk:shared:partial$start-using-sdk.adoc[tag=collection-limits]
+
 [#bucket]
 == Bucket
 
