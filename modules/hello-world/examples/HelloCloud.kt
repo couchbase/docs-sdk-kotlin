@@ -5,7 +5,7 @@ import kotlin.time.Duration.Companion.seconds
 
 fun main() {
     // Replace with your cluster address.
-    val address = "--your-cluster--.cloud.couchbase.com"
+    val address = "cb.<your-endpoint>.cloud.couchbase.com"
 
     val cluster = Cluster.connect(
         connectionString = "couchbases://$address", // <1>
