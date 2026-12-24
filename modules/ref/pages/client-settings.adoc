@@ -86,6 +86,7 @@ include::example$ClientSettingsExample.kt[tag=client_settings_5,indent=0]
 
 NOTE: Unless you set `enableTls` to `true`, none of the other security settings in this section have any effect.
 
+[[security.enableTls]]
 Name: *Enabling Secure Connections*::
 Configuration Block: `security { enableTls = Boolean }`
 +
@@ -99,6 +100,7 @@ By default, the client trusts the Capella CA certificate and the CA certificates
 To trust other certificates, set `trust` to a `TrustSource`, such as `TrustSource.certificate`, `TrustSource.certificates`, `TrustSource.trustStore`, or `TrustSource.factory`.
 Please see the xref:howtos:managing-connections.adoc[Managing Connections] section for more details on how to set it up properly.
 
+[[security.enableNativeTls]]
 Name: *Disabling Native TLS Provider*::
 Configuration Block: `security { enableNativeTls = Boolean }`
 +
@@ -110,6 +112,7 @@ When TLS is enabled, the client will by default use an optimized native TLS prov
 If for some reason you need to disable the native provider and use the JDK's portable provider instead, set this to `false`.
 If `enableTls` is  `false` then `enableNativeTls` has no effect.
 
+[[security.trustCertificate]]
 Name: *TLS Certificate Location*::
 Configuration Block: `security { trust = TrustSource.certificate(Path) }`
 +
@@ -120,6 +123,7 @@ System Property: `com.couchbase.env.security.trustCertificate`
 Path to a file containing a single X.509 certificate to trust as a Certificate Authority when establishing secure connections.
 See the xref:howtos:managing-connections.adoc#ssl[Connection Management] section for more details on how to set it up properly.
 
+[[security.trustCertificates]]
 Name: *TLS Certificates*::
 Configuration Block: `security { trust = TrustSource.certificates(List<X509Certificate>) }`
 +
@@ -130,6 +134,7 @@ System Property: N/A
 If you wish to trust more than one certificate, or prefer to load the certificate yourself, then use this setting to specify the certificates to trust as Certificate Authorities when establishing secure connections.
 See the xref:howtos:managing-connections.adoc#ssl[Connection Management] section for more details on how to set it up properly.
 
+[[security.trustManagerFactory]]
 Name: *Custom TLS Trust Manager Factory*::
 Configuration Block: `security { trust = TrustSource.factory(TrustManagerFactory) }`
 +
@@ -151,6 +156,7 @@ I/O settings are configured in the `io` block.
 include::example$ClientSettingsExample.kt[tag=client_settings_6,indent=0]
 ----
 
+[[io.enableDnsSrv]]
 Name: *DNS SRV Enabled*::
 Configuration Block: `io { enableDnsSrv = Boolean }`
 +
@@ -161,6 +167,7 @@ System Property: `com.couchbase.env.io.enableDnsSrv`
 Gets the bootstrap node list from a DNS SRV record.
 See the xref:howtos:managing-connections.adoc#using-dns-srv-records[Connection Management] section for more information on how to use it properly.
 
+[[io.enableMutationTokens]]
 Name: *Mutation Tokens Enabled*::
 Configuration Block: `io { enableMutationTokens = Boolean }`
 +
@@ -171,6 +178,7 @@ System Property: `com.couchbase.env.io.enableMutationTokens`
 Mutation tokens allow enhanced durability requirements as well as advanced {sqlpp} (formerly N1QL) querying capabilities.
 Set this to `false` if you do not require these features and wish to avoid the associated overhead.
 
+[[io.networkResolution]]
 Name: *Network Resolution*::
 Configuration Block: `io { networkResolution = NetworkResolution }`
 +
@@ -187,6 +195,7 @@ By default the client will use a simple matching heuristic to determine which se
 +
 If you wish to override the heuristic, you can set this value to `default` if the client is running in the same network as the server, or `external` if the client is running in a different network.
 
+[[io.captureTraffic]]
 Name: *Capture Traffic*::
 Configuration Block: `io { captureTraffic(vararg ServiceType) }`
 +
@@ -200,6 +209,7 @@ To enable capture for all services, set the value of the system property to an e
 Call this method to log all traffic to the specified services.
 If no services are specified, traffic to all services is captured.
 
+[[io.enableTcpKeepAlives]]
 Name: *Socket Keepalive*::
 Configuration Block: `io { enableTcpKeepAlives = Boolean }`
 +
@@ -209,6 +219,7 @@ System Property: `com.couchbase.env.io.enableTcpKeepAlives`
 +
 If enabled, the client periodically sends a TCP keepalive to the server to prevent firewalls and other network equipment from dropping idle TCP connections.
 
+[[io.tcpKeepAliveTime]]
 Name: *Socket Keepalive Interval*::
 Configuration Block: `io { tcpKeepAliveTime = Duration }`
 +
@@ -222,6 +233,7 @@ The idle time after which a TCP keepalive gets fired.
 NOTE: This setting only propagates to the OS on Linux when the epoll transport is used.
 On all other platforms, the OS-configured time is used (and you need to tune it there if you want to override the default interval).
 
+[[io.numKvConnections]]
 Name: *Key/Value Endpoints per Node*::
 Configuration Block: `io { numKvConnections = Int }`
 +
@@ -240,6 +252,7 @@ For example, with the default value and 2 open buckets, the SDK opens 3 sockets 
 +
 NOTE: xref:concept-docs:durability-replication-failure-considerations.adoc#synchronous-writes[Durable Write] operations with Couchbase Server 6.5 and above require up to 16 kvEndpoints per node, for most efficient operation, unless the environment dictates something a little lower.
 
+[[io.maxHttpConnections]]
 Name: *Max HTTP Endpoints per Service per Node*::
 Configuration Block: `io { maxHttpConnections = Int }`
 +
@@ -250,6 +263,7 @@ System Property: `com.couchbase.env.io.maxHttpConnections`
 Each service (except the Key/Value service) has a separate dynamically sized pool of HTTP connections for issuing requests.
 This setting puts an upper bound on the number of HTTP connections in each pool.
 
+[[io.idleHttpConnectionTimeout]]
 Name: *Idle HTTP Connection Timeout*::
 Configuration Block: `io { idleHttpConnectionTimeout = Duration }`
 +
@@ -260,6 +274,7 @@ System Property: `com.couchbase.env.io.idleHttpConnectionTimeout`
 The length of time an HTTP connection may remain idle before it is closed and removed from the pool.
 Durations longer than 50 seconds are not recommended, since some services have a 1 minute server side idle timeout.
 
+[[io.configPollInterval]]
 Name: *Config Poll Interval*::
 Configuration Block: `io { configPollInterval = Duration }`
 +
@@ -317,6 +332,7 @@ Otherwise, the circuit closes and the counts go back to zero.
 
 The properties of a circuit breaker are described below.
 
+[[io.kvCircuitBreaker.enabled]]
 enabled::
 Default: `true`
 +
@@ -324,22 +340,26 @@ Enables or disables this circuit breaker.
 +
 If this property is set to false, then the circuit breaker is not used and all other properties are ignored.
 
+[[io.kvCircuitBreaker.volumeThreshold]]
 volumeThreshold::
 Default: `20`
 +
 The volume threshold defines how many operations must be in the window before the threshold percentage can be meaningfully calculated.
 
+[[io.kvCircuitBreaker.errorThresholdPercentage]]
 errorThresholdPercentage::
 Default: `50`
 +
 The percentage of operations in a window that may fail before the circuit is opened.
 The value is an integer in the range [0,100].
 
+[[io.kvCircuitBreaker.sleepWindow]]
 sleepWindow::
 Default: `5s`
 +
 The delay between when the circuit opens and when the canary is tried.
 
+[[io.kvCircuitBreaker.rollingWindow]]
 rollingWindow::
 Default: `1m`
 +
@@ -371,6 +391,7 @@ Timeout settings are configured in the `timeout` block.
 include::example$ClientSettingsExample.kt[tag=client_settings_8,indent=0]
 ----
 
+[[timeout.kvTimeout]]
 Name: *Key-Value Timeout*::
 Configuration Block: `timeout { kvTimeout = Duration }`
 +
@@ -383,6 +404,7 @@ This includes all commands like get(), getFromReplica() and all mutation command
 +
 TIP: xref:concept-docs:durability-replication-failure-considerations.adoc#synchronous-writes[Durable Write operations] have their own timeout setting, `kvDurableTimeout`, see below.
 
+[[timeout.kvDurableTimeout]]
 Name: *Key-Value Durable Operation Timeout*::
 Configuration Block: `timeout { kvDurableTimeout = Duration }`
 +
@@ -398,6 +420,7 @@ WARNING: The `kvDurableTimeout` property is not part of the stable API and may c
 // When there's a timeout, does it stop the sync write?
 // Does it result in an ambiguous state?
 
+[[timeout.viewTimeout]]
 Name: *View Timeout*::
 Configuration Block: `timeout { viewTimeout = Duration }`
 +
@@ -409,6 +432,7 @@ The View timeout is used on view operations if not overridden by a custom timeou
 Note that it is set to such a high timeout compared to key/value since it can affect hundreds or thousands of rows.
 Also, if there is a node failure during the request the internal cluster timeout is set to 60 seconds.
 
+[[timeout.queryTimeout]]
 Name: *Query Timeout*::
 Configuration Block: `timeout { queryTimeout = Duration }`
 +
@@ -419,6 +443,7 @@ System Property: `com.couchbase.env.timeout.queryTimeout`
 The Query timeout is used on all {sqlpp} query operations if not overridden by a custom timeout.
 Note that it is set to such a high timeout compared to key/value since it can affect hundreds or thousands of rows.
 
+[[timeout.searchTimeout]]
 Name: *Search Timeout*::
 Configuration Block: `timeout { searchTimeout = Duration }`
 +
@@ -429,6 +454,7 @@ System Property: `com.couchbase.env.timeout.searchTimeout`
 The Search timeout is used on all FTS operations if not overridden by a custom timeout.
 Note that it is set to such a high timeout compared to key/value since it can affect hundreds or thousands of rows.
 
+[[timeout.analyticsTimeout]]
 Name: *Analytics Timeout*::
 Configuration Block: `timeout { analyticsTimeout = Duration }`
 +
@@ -439,6 +465,7 @@ System Property: `com.couchbase.env.timeout.analyticsTimeout`
 The Analytics timeout is used on all Analytics query operations if not overridden by a custom timeout.
 Note that it is set to such a high timeout compared to key/value since it can affect hundreds or thousands of rows.
 
+[[timeout.connectTimeout]]
 Name: *Connect Timeout*::
 Configuration Block: `timeout { connectTimeout = Duration }`
 +
@@ -450,6 +477,7 @@ The connect timeout is used when a Bucket is opened and if not overridden by a c
 If you feel the urge to change this value to something higher, there is a good chance that your network is not properly set up.
 Connecting to the server should in practice not take longer than a second on a reasonably fast network.
 
+[[timeout.disconnectTimeout]]
 Name: *Disconnect Timeout*::
 Configuration Block: `timeout { disconnectTimeout = Duration }`
 +
@@ -461,6 +489,7 @@ The disconnect timeout is used when a Cluster is disconnected and if not overrid
 A timeout is applied here always to make sure that your code does not get stuck at shutdown.
 The default should provide enough time to drain all outstanding operations properly, but make sure to adapt this timeout to fit your application requirements.
 
+[[timeout.managementTimeout]]
 Name: *Management Timeout*::
 Configuration Block: `timeout { managementTimeout = Duration }`
 +
@@ -483,6 +512,7 @@ Compression settings are configured in the `compression` block.
 include::example$ClientSettingsExample.kt[tag=client_settings_9,indent=0]
 ----
 
+[[compression.enable]]
 Name: *Enabling Compression*::
 Configuration Block: `compression { enable = Boolean }`
 +
@@ -493,6 +523,7 @@ System Property: `com.couchbase.env.compression.enable(boolean)`
 If enabled, the client will compress documents before they are sent to Couchbase Server.
 If this is set to `false`, the other CompressionExample settings have no effect.
 
+[[compression.minSize]]
 Name: *Document Minimum Size*::
 Configuration Block: `compression { minSize = Int }`
 +
@@ -503,6 +534,7 @@ System Property: `com.couchbase.env.compression.minSize`
 Size in bytes.
 Documents smaller than this size are never compressed.
 
+[[compression.minRatio]]
 Name: *Document Minimum Compressibility*::
 Configuration Block: `compression { minRatio = Double }`
 +
@@ -530,6 +562,7 @@ They are configured directly on the `ClusterEnvironment.Builder`.
 include::example$ClientSettingsExample.java[tag=client_settings_10,indent=0]
 ----
 
+[[retryStrategy]]
 Name: *Retry Strategy*::
 Builder Method: `retryStrategy(RetryStrategy)`
 +
@@ -564,6 +597,7 @@ This is set to `true` by default.
 // Server will handle any operations that are not safe to be executed out of order, and setting this to `false` is unlikely to ever be necessary.
 Note, changing the setting will only affect Server versions 7.0 onwards.
 
+[[jsonSerializer]]
 Name: *JSON Serializer*::
 Builder Method: `jsonSerializer(JsonSerializer)`
 +
@@ -580,6 +614,7 @@ TIP: To create a serializer backed by a custom `ObjectMapper`, call `JacksonJson
 If Jackson is not present, the client will fall back to using an unspecified default serializer.
 (Actually, it will use a repackaged version of Jackson, but this is an implementation detail you should not depend on.)
 
+[[transcoder]]
 Name: *Transcoder*::
 Builder Method: `transcoder(Transcoder)`
 +
@@ -595,6 +630,7 @@ When writing documents it sets the appropriate flags to indicate the document co
 +
 The transcoder configured here is just the default; it can be overridden on a per-operation basis.
 
+[[requestTracer]]
 Name: *Request Tracer*::
 Builder Method: `requestTracer(RequestTracer)`
 +
@@ -609,6 +645,7 @@ It is recommended to use those modules and not write your own tracer unless abso
 +
 NOTE: When using a non-default tracer, you are responsible for starting and stopping it.
 
+[[scheduler]]
 Name: *Computation Scheduler*::
 Builder Method: `scheduler(Scheduler)`
 +
@@ -625,6 +662,7 @@ Extra care should be used when changing the scheduler, since many internal compo
 NOTE: Shutting down the cluster environment will not dispose of a custom scheduler.
 You are responsible for disposing of it after it is no longer needed.
 
+[[eventBus]]
 Name: *Event Bus*::
 Builder Method: `eventBus(EventBus)`
 +
