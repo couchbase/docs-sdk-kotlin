@@ -11,7 +11,9 @@ fun main() {
         connectionString = "couchbases://$address", // <1>
         username = "username", // Replace with credentials
         password = "password", // of a database user account.
-    )
+    ) {
+        applyProfile("wan-development") // <2>
+    }
 
     try {
         runBlocking {
