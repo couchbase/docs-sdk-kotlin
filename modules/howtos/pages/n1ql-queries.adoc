@@ -138,6 +138,29 @@ This example asks for all metadata, and prints it:
 include::example$Query.kt[tag=metadata,indent=0]
 ----
 
+<<query-status,Query status values>> lists the `QueryStatus` values for `status`.
+
+If a query fails or times out, the SDK throws an exception.
+If a query is canceled on the server, it returns the rows it has produced so far with the status `STOPPED`, and does not throw an exception.
+If your queries can be canceled, read all the rows, then check the status before you treat them as a complete result.
+
+[#query-status]
+.Query status values
+[options="header"]
+|====
+| Status | Description
+| `SUCCESS` | The query finished without errors. It can still have warnings.
+| `ERRORS` | The query finished, but reported errors. For example, an `INSERT` found that a document already exists.
+| `FATAL` | An error stopped the query, or prevented it from starting. For example, the statement has a syntax error.
+| `TIMEOUT` | The query timed out.
+| `STOPPED` | The query was canceled on the server. For example, an administrator deleted it from `system:active_requests`.
+| `CLOSED` | The connection closed before the query finished.
+| `ABORTED` | An internal error in the Query Service ended the query.
+| `RUNNING` | The query is still running.
+| `COMPLETED` | The query finished, but its outcome is not known.
+| `UNKNOWN` | The SDK does not recognize the status that the server sent.
+|====
+
 [#streaming]
 == Streaming
 
