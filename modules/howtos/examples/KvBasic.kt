@@ -276,6 +276,22 @@ private suspend fun pessimisticLocking(collection: Collection) {
 // end::pessimisticLocking[]
 }
 
+private suspend fun counters(collection: Collection) {
+// tag::counters[]
+    // Create the counter with a value of 1, or add 1 if it already exists.
+    val result = collection.binary.increment("counter-doc")
+    println("Counter value: ${result.content}")
+
+    // Add 10.
+    collection.binary.increment("counter-doc", delta = 10u)
+
+    // Subtract 1.
+    collection.binary.decrement("counter-doc")
+
+    // Subtract 5.
+    collection.binary.decrement("counter-doc", delta = 5u)
+// end::counters[]
+}
 
 // tag::bulkGet[]
 /**

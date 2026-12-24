@@ -281,6 +281,26 @@ Alternatively, you can release the lock by calling `unlock`.
 Pessimistic locking is expensive.
 It's usually better to use optimistic locking.
 
+[#atomic-counters]
+== Atomic Counters
+
+A counter is a document whose content is a single integer, zero or greater.
+Use `collection.binary.increment` and `collection.binary.decrement` to change the value atomically.
+
+.Changing the value of a counter
+[source,kotlin]
+----
+include::example$KvBasic.kt[tag=counters,indent=0]
+----
+
+If the document does not exist, `increment` creates it with the value of `delta`, and `decrement` creates it with a value of 0.
+To start from another value, set `initialValue`.
+If you set `initialValue` to null, the operation throws `DocumentNotFoundException` instead of creating the document.
+
+If a decrement would take the counter lower than 0, the value becomes 0.
+The `expiry` parameter applies only when the operation creates the document.
+
+include::{version-common}@sdk:shared:partial$atomic.adoc[tag=xdcr]
 
 
 == Selecting Fields
