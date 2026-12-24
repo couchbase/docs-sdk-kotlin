@@ -1,0 +1,314 @@
+= Health Check
+:description: Check the health of your connections to Couchbase with Ping and Diagnostics.
+:page-topic-type: howto
+:page-aliases: concept-docs:health-check.adoc
+:page-toclevels: 2
+
+include::project-docs:partial$attributes.adoc[]
+
+[abstract]
+{description}
+
+Use Health Check to find out whether your application can reach the database, and how quickly each service responds.
+The results help you tell a network problem from a database problem.
+
+[#prerequisites]
+== Before You Start
+
+You should know xref:howtos:connecting.adoc[how to connect to a Couchbase cluster].
+
+The examples on this page use a `cluster` that's ready to use.
+After you connect, call `waitUntilReady` so that the SDK has discovered the nodes and services to report on.
+If the cluster is not ready in time, `waitUntilReady` throws `UnambiguousTimeoutException`.
+
+[source,kotlin]
+----
+include::example$HealthCheck.kt[tag=connect,indent=0]
+----
+
+They use the following imports:
+
+[source,kotlin]
+----
+include::example$HealthCheck.kt[tag=imports]
+----
+
+[#when-to-use]
+== When to Use Ping and Diagnostics
+
+The {name-sdk} has 2 health check methods:
+
+[cols="1,2,2"]
+|===
+| Method | What it does | When to use it
+
+| `ping`
+| Sends a request to the services in your cluster, and reports the state and latency of every endpoint.
+| To check that services respond now, for example in a readiness check or when you investigate slow or failed requests.
+
+| `diagnostics`
+| Reports the state of the connections that the SDK already holds, without sending any requests.
+| To log connection states often and at low cost.
+|===
+
+Both methods return an object that you can read in your code, or convert to JSON for your logs.
+
+Health Check works with the `couchbase://` and `couchbases://` connection schemes.
+
+[#ping]
+== Ping
+
+Call `ping` on a cluster to check services such as Query and Search.
+`ping` is a suspending function.
+
+[source,kotlin]
+----
+include::example$HealthCheck.kt[tag=ping-basic,indent=0]
+----
+
+`endpoints` maps each `ServiceType` to a list of its endpoints.
+Each endpoint has the following properties:
+
+[cols="1,3"]
+|===
+| Property | Description
+
+| `type`
+| The service.
+
+| `state`
+| The result of the ping.
+See <<ping-states>>.
+
+| `latency`
+| The time that the ping took.
+If the ping timed out, this is the timeout.
+
+| `remote`
+| The address and port of the node.
+
+| `local`
+| The address and port of the connection on the client.
+
+| `namespace`
+| The name of the bucket, for an endpoint that belongs to a bucket.
+
+| `id`
+| The unique identifier of the connection.
+|===
+
+`id` has a value when the state is `OK`.
+`remote` and `local` are `null` when the SDK has not sent the ping to a node, and `namespace` is `null` for services such as Query that do not belong to a bucket.
+
+[#ping-states]
+=== Ping States
+
+The following `PingState` values can appear in a ping report:
+
+[cols="1,3"]
+|===
+| State | Meaning
+
+| `OK`
+| The service responded.
+
+| `TIMEOUT`
+| The service did not respond before the timeout.
+
+| `ERROR`
+| The request failed.
+|===
+
+[#ping-options]
+=== Choose Services and a Timeout
+
+You can choose which services to ping, how long to wait, and an ID for the report:
+
+[source,kotlin]
+----
+include::example$HealthCheck.kt[tag=ping-options,indent=0]
+----
+
+For a cluster, `services` accepts `QUERY`, `SEARCH`, and `ANALYTICS`.
+For a bucket, it also accepts `KV` and `VIEWS`.
+The report leaves out any other service.
+By default, `ping` checks all of these that are available.
+
+If you do not set a timeout, each service uses its own timeout from the client settings.
+The default is 2.5 seconds for the Data Service, and 75 seconds for the other services.
+Set a short `timeout` when something waits for the result, such as a health endpoint in your application.
+
+The JSON report has the following structure:
+
+[source,json]
+----
+{
+  "version": 2,
+  "id": "web-1",
+  "sdk": "kotlin/3.13.2 (Linux 6.6.87 amd64; OpenJDK 64-Bit Server VM 21.0.13)",
+  "services": {
+    "query": [
+      {
+        "id": "0x8e521af6",
+        "state": "ok",
+        "remote": "192.0.2.10:8093",
+        "local": "192.0.2.1:47392",
+        "latency_us": 7550
+      }
+    ]
+  }
+}
+----
+
+[#ping-bucket]
+=== Ping the Data Service
+
+To check the Data Service, open a bucket and call `ping` on it with `ServiceType.KV`.
+The report has an endpoint for each node that hosts the bucket.
+
+[source,kotlin]
+----
+include::example$HealthCheck.kt[tag=ping-bucket,indent=0]
+----
+
+[#ping-check]
+=== Check That Every Endpoint Responds
+
+To get a yes or no answer, check that each service your application needs is in the report, and that the state of all its endpoints is `OK`.
+Ping a bucket for the Data Service, and the cluster for the other services, so that the reports cover every node:
+
+[source,kotlin]
+----
+include::example$HealthCheck.kt[tag=ping-check,indent=0]
+----
+
+Change the rule to suit your application.
+For example, you can accept 1 unavailable query endpoint when others respond.
+
+[#diagnostics]
+== Diagnostics
+
+Call `diagnostics` on a cluster to see the connections that the SDK holds:
+
+[source,kotlin]
+----
+include::example$HealthCheck.kt[tag=diagnostics-basic,indent=0]
+----
+
+The report covers the connections to the Data Service, and the current HTTP connections to the other services.
+The SDK closes HTTP connections when they're idle, so the report lists a service such as Query when your application has used it recently.
+To check a service regardless of recent use, call <<ping,`ping`>>.
+
+Each endpoint has the same `type`, `id`, `remote`, `local`, and `namespace` properties as in a ping report, and the following properties:
+
+[cols="1,3"]
+|===
+| Property | Description
+
+| `state`
+| The state of the connection.
+See <<diagnostics-states>>.
+
+| `lastActivity`
+| The time since the connection was last active.
+This is `null` when the connection has not been active yet.
+|===
+
+[#diagnostics-states]
+=== Connection States
+
+The following `EndpointState` values can appear in a diagnostics report:
+
+[cols="1,3"]
+|===
+| State | Meaning
+
+| `CONNECTED`
+| The connection is ready to use.
+
+| `CONNECTING`
+| The SDK is opening the connection.
+
+| `DISCONNECTING`
+| The SDK is closing the connection.
+
+| `DISCONNECTED`
+| The connection is closed.
+|===
+
+[#diagnostics-cluster-state]
+=== Cluster State
+
+The `state` of the report summarizes all the connections in 1 `ClusterState` value:
+
+[cols="1,3"]
+|===
+| State | Meaning
+
+| `ONLINE`
+| Every connection in the report is connected.
+
+| `DEGRADED`
+| At least 1 connection is connected, but not all.
+
+| `OFFLINE`
+| No connection is connected, or the report has no connections.
+|===
+
+[source,kotlin]
+----
+include::example$HealthCheck.kt[tag=diagnostics-state,indent=0]
+----
+
+[#diagnostics-json]
+=== Log the Report as JSON
+
+To add the report to your logs, convert it to JSON.
+You can set a `reportId` to find the report later:
+
+[source,kotlin]
+----
+include::example$HealthCheck.kt[tag=diagnostics-json,indent=0]
+----
+
+The JSON report has the following structure:
+
+[source,json]
+----
+{
+  "version": 2,
+  "id": "web-1",
+  "sdk": "kotlin/3.13.2 (Linux 6.6.87 amd64; OpenJDK 64-Bit Server VM 21.0.13)",
+  "state": "online",
+  "services": {
+    "kv": [
+      {
+        "id": "0x6a8889ba",
+        "state": "connected",
+        "circuit_breaker_state": "disabled",
+        "namespace": "travel-sample",
+        "remote": "192.0.2.10:11210",
+        "local": "192.0.2.1:40242",
+        "last_activity_us": 87406
+      }
+    ],
+    "query": [
+      {
+        "id": "0x8e521af6",
+        "state": "connected",
+        "circuit_breaker_state": "disabled",
+        "remote": "192.0.2.10:8093",
+        "local": "192.0.2.1:47392",
+        "last_activity_us": 81944
+      }
+    ]
+  }
+}
+----
+
+
+== Further Reading
+
+* xref:howtos:connecting.adoc[]
+* xref:ref:error-codes.adoc[]
+* {sdk-api-link}[API Reference^]
