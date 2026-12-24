@@ -52,7 +52,6 @@
 // ** xref:concept-docs:subdocument-operations.adoc[Sub-Documents]
 // ** xref:concept-docs:xattr.adoc[XATTR & Virtual XATTR]
 // * xref:concept-docs:errors.adoc[Errors and Diagnostics]
-// ** xref:concept-docs:health-check.adoc[Health Check]
 // ** xref:concept-docs:response-time-observability.adoc[Tracing]
 // * xref:concept-docs:durability-replication-failure-considerations.adoc[Failure Considerations]
 // * xref:concept-docs:encryption.adoc[Field Level Encryption]

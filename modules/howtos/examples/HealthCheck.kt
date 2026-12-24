@@ -75,8 +75,9 @@ private suspend fun pingCheck(cluster: Cluster, bucket: Bucket) {
         return endpoints.isNotEmpty() && endpoints.all { it.state == PingState.OK }
     }
 
-    val dataReport = bucket.ping(services = setOf(ServiceType.KV))
-    val queryReport = cluster.ping(services = setOf(ServiceType.QUERY))
+    val options = CommonOptions(timeout = 5.seconds)
+    val dataReport = bucket.ping(options, services = setOf(ServiceType.KV))
+    val queryReport = cluster.ping(options, services = setOf(ServiceType.QUERY))
 
     val healthy = allOk(dataReport, ServiceType.KV) && allOk(queryReport, ServiceType.QUERY)
     println(if (healthy) "healthy" else "unhealthy")
