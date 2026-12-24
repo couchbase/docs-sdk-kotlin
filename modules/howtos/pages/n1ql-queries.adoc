@@ -92,6 +92,9 @@ You can give parameters names, or refer to them by position.
 NOTE: Some parts of a {sqlpp} statement cannot be parameters.
 If you use a parameter where it is not allowed, the SDK throws an exception.
 
+If a query fails, the SDK throws an exception, such as `ParsingFailureException` or `PlanningFailureException`.
+For what each error means, see xref:ref:error-codes.adoc[].
+
 [#named-parameters]
 === Named parameters
 
