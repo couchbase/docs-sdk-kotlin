@@ -29,6 +29,7 @@ import com.couchbase.client.kotlin.search.SearchFacet
 import com.couchbase.client.kotlin.search.SearchMetadata
 import com.couchbase.client.kotlin.search.SearchPage
 import com.couchbase.client.kotlin.search.SearchQuery
+import com.couchbase.client.kotlin.search.SearchQuery.Companion.MatchOperator
 import com.couchbase.client.kotlin.search.SearchResult
 import com.couchbase.client.kotlin.search.SearchRow
 import com.couchbase.client.kotlin.search.SearchScanConsistency
@@ -51,6 +52,22 @@ private suspend fun simpleQuery(cluster: Cluster) {
         println(row)
     }
 // end::simpleQuery[]
+}
+
+private suspend fun matchOperator(cluster: Cluster) {
+// tag::matchOperator[]
+    val searchResult: SearchResult = cluster
+        .searchQuery(
+            indexName = "travel-sample-index",
+            query = SearchQuery.match(
+                "swanky hotel",
+                operator = MatchOperator.AND, // <1>
+            ),
+        )
+        .execute()
+// end::matchOperator[]
+
+    searchResult.rows.forEach { println(it.id) }
 }
 
 private suspend fun poolOrSauna(cluster: Cluster) {
