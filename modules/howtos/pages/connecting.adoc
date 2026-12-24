@@ -48,6 +48,7 @@ The simplest connection string is a single hostname or literal IP address, like 
 
 With DNS SRV, one address is enough.
 The SDK uses the address to look up the DNS SRV record, then inspects the record to discover the addresses of all the nodes.
+To set up the records for a self-managed cluster, see xref:#dns-srv[Using DNS SRV records].
 
 NOTE: Couchbase Capella always uses DNS SRV.
 
@@ -149,6 +150,11 @@ include::{version-common}@sdk:shared:partial$managing-connections.adoc[tag=cng]
 ==== Limitations
 
 include::{version-common}@sdk:shared:partial$managing-connections.adoc[tag=cng-limitations]
+
+[#dns-srv]
+include::{version-common}@sdk:shared:partial$dnssrv-pars.adoc[tag=dnssrv-rev]
+
+DNS SRV is enabled by default in the Kotlin SDK.
 
 [#changing-your-password]
 == Changing Your Password
