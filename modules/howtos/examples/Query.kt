@@ -146,7 +146,7 @@ private suspend fun preparedStatement(cluster: Cluster) {
 // tag::preparedStatement[]
     val queryResult: QueryResult = cluster
         .query(
-            statement = "SELECT * FROM `travel-sample` LIMIT 10",
+            statement = "SELECT * FROM `travel-sample`.inventory.airline LIMIT 10",
             adhoc = false,
         )
         .execute()
@@ -157,7 +157,7 @@ private suspend fun readOnly(cluster: Cluster) {
 // tag::readOnly[]
     val queryResult: QueryResult = cluster
         .query(
-            statement = "SELECT * FROM `travel-sample` LIMIT 10",
+            statement = "SELECT * FROM `travel-sample`.inventory.airline LIMIT 10",
             readonly = true,
         )
         .execute()
@@ -168,7 +168,7 @@ private suspend fun timeout(cluster: Cluster) {
 // tag::timeout[]
     val queryResult: QueryResult = cluster
         .query(
-            statement = "SELECT * FROM `travel-sample` LIMIT 10",
+            statement = "SELECT * FROM `travel-sample`.inventory.airline LIMIT 10",
             common = CommonOptions(timeout = 10.seconds),
         )
         .execute()
@@ -202,7 +202,7 @@ private suspend fun clientContextId(cluster: Cluster) {
 // tag::clientContextId[]
     val queryResult: QueryResult = cluster
         .query(
-            statement = "SELECT * FROM `travel-sample` LIMIT 10",
+            statement = "SELECT * FROM `travel-sample`.inventory.airline LIMIT 10",
             clientContextId = "user-44-" + UUID.randomUUID(),
         )
         .execute()
