@@ -20,7 +20,7 @@
 // * xref:howtos:concurrent-async-apis.adoc[Async & Reactive APIs]
 // * xref:howtos:concurrent-document-mutations.adoc[Concurrent Document Mutations]
 // * xref:howtos:encrypting-using-sdk.adoc[Encrypting Your Data]
-// * xref:howtos:transcoders-nonjson.adoc[Transcoders & Non-JSON]
+* xref:howtos:transcoders-nonjson.adoc[]
 // * xref:howtos:working-with-collections.adoc[Working with Collections]
 //
 
