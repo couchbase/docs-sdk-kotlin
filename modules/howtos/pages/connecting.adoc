@@ -34,6 +34,9 @@ The https://kotlin.github.io/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.
 The SDK continues working in the background to finish connecting.
 Waiting for the connection to complete is optional, but can be good because it lets you know right away if there is a problem with the connection.
 Waiting here also makes it less likely a following request times out, since none of the time allotted to the next request is spent waiting for the connection to complete.
+By default, `waitUntilReady` waits for all available services.
+To wait for the services your application uses, pass them in the https://docs.couchbase.com/sdk-api/couchbase-kotlin-client/kotlin-client/com.couchbase.client.kotlin/-cluster/wait-until-ready.html[`services` parameter], for example `services = setOf(ServiceType.QUERY)`.
+To wait for `ServiceType.KV`, call `waitUntilReady` on the `Bucket`.
 
 [#connection-string]
 == Connection String
@@ -146,6 +149,22 @@ include::{version-common}@sdk:shared:partial$managing-connections.adoc[tag=cng]
 ==== Limitations
 
 include::{version-common}@sdk:shared:partial$managing-connections.adoc[tag=cng-limitations]
+
+[#changing-your-password]
+== Changing Your Password
+
+Users can change their own password with `changePassword`, without an administrator role.
+The user must be a local user, and the cluster must run Couchbase Server Enterprise Edition.
+The new password must meet the cluster's xref:{version-server}@server:learn:security/usernames-and-passwords.adoc#password-strengthd[password policy].
+
+After the change, connect again with the new password.
+The existing `Cluster` object still uses the old password, so its requests start to fail with authentication errors.
+The new password can take a moment to apply to the whole cluster, so retry if the first connection fails to authenticate.
+
+[source,kotlin]
+----
+include::example$ChangePassword.kt[tag=change-password,indent=0]
+----
 
 
 

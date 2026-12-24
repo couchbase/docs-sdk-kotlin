@@ -1,5 +1,5 @@
-= Client Settings for the Java SDK
-:description: pass:q[The `ClusterEnvironment` class enables you to configure Java SDK options for security, timeouts, reliability, and performance.]
+= Client Settings for the Kotlin SDK
+:description: pass:q[The `ClusterEnvironment` class enables you to configure Kotlin SDK options for security, timeouts, reliability, and performance.]
 :nav-title: Client Settings
 :page-topic-type: reference
 :page-aliases: ROOT:client-settings, ROOT:env-config
@@ -166,7 +166,7 @@ Configuration Block: `io { enableMutationTokens = Boolean }`
 +
 Default:  `true`
 +
-System Property: `com.couchbase.env.io.mutationTokensEnabled`
+System Property: `com.couchbase.env.io.enableMutationTokens`
 +
 Mutation tokens allow enhanced durability requirements as well as advanced {sqlpp} (formerly N1QL) querying capabilities.
 Set this to `false` if you do not require these features and wish to avoid the associated overhead.
@@ -229,12 +229,14 @@ Default:  `1`
 +
 System Property: `com.couchbase.env.io.numKvConnections`
 +
-The number of actual endpoints (sockets) to open per node in the cluster against the Key/Value service.
-By default, for every node in the cluster one socket is opened where all traffic is pushed through.
+The number of connections (sockets) to open to the Key/Value service on each node, for each bucket that you open.
+By default, the SDK opens 1 socket per node for each open bucket, and sends all of that bucket's Key/Value traffic through it.
 That way the SDK implicitly benefits from network batching characteristics when the workload increases.
 If you suspect based on profiling and benchmarking that the socket is saturated you can think about slightly increasing it to have more "parallel pipelines".
 This might be especially helpful if you need to push large documents through it.
 The recommendation is keeping it at 1 unless there is other evidence.
+The SDK also opens 1 socket per node to fetch the cluster map, whatever the value of this setting.
+For example, with the default value and 2 open buckets, the SDK opens 3 sockets to each node.
 +
 NOTE: xref:concept-docs:durability-replication-failure-considerations.adoc#synchronous-writes[Durable Write] operations with Couchbase Server 6.5 and above require up to 16 kvEndpoints per node, for most efficient operation, unless the environment dictates something a little lower.
 
@@ -630,3 +632,66 @@ You are responsible for stopping it after it is no longer needed.
 // section on wide area network support
 
 include::{version-common}@sdk:shared:partial$client-settings-wide-network.adoc[]
+
+[#configuration-profiles]
+== Configuration Profiles
+
+A configuration profile sets several client settings at once, for a common use case.
+It replaces the current values of the settings it covers, and leaves the others unchanged.
+
+CAUTION: Configuration profiles are a xref:project-docs:compatibility.adoc#interface-stability[Volatile API], and may change.
+
+[#wan-development]
+=== WAN Development
+
+The `wan-development` profile sets longer timeouts, for development or for a network with high latency.
+
+.Applying the WAN Development profile
+[source,kotlin]
+----
+include::example$ConfigurationProfiles.kt[tag=wan-development,indent=0]
+----
+
+To use a different value for one of these timeouts, set it after `applyProfile`, as this example does for `queryTimeout`.
+
+System Property: `com.couchbase.env.applyProfile`
+
+If you apply the profile with the system property, it also replaces any values that you set in code for these timeouts.
+
+.Timeouts in the WAN Development profile
+[cols="4,3,3"]
+|===
+| Setting | Default | With the Profile
+
+| `connectTimeout`
+| 10s
+| 20s
+
+| `kvTimeout`
+| 2.5s
+| 20s
+
+| `kvDurableTimeout`
+| 10s
+| 20s
+
+| `viewTimeout`
+| 75s
+| 120s
+
+| `queryTimeout`
+| 75s
+| 120s
+
+| `analyticsTimeout`
+| 75s
+| 120s
+
+| `searchTimeout`
+| 75s
+| 120s
+
+| `managementTimeout`
+| 75s
+| 120s
+|===
