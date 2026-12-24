@@ -146,7 +146,14 @@ private suspend fun preparedStatement(cluster: Cluster) {
 // tag::preparedStatement[]
     val queryResult: QueryResult = cluster
         .query(
-            statement = "SELECT * FROM `travel-sample` LIMIT 10",
+            statement = """
+                SELECT *
+                FROM `travel-sample`.inventory.airline
+                WHERE country = ?
+            """,
+            parameters = QueryParameters.positional(
+                listOf("France")
+            ),
             adhoc = false,
         )
         .execute()
