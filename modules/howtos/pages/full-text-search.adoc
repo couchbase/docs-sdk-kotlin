@@ -65,6 +65,19 @@ For information about pagination in Search responses, see xref:server:fts:fts-se
 The Search Service can do xref:{version-server}@server:fts:fts-supported-queries.adoc[many kinds of queries].
 The Kotlin SDK's `SearchQuery` class has a companion factory method for each kind of query.
 
+[#match-operator]
+=== Match Operator
+
+A match query for more than one word finds documents that contain any of the words.
+To find only documents that contain all of them, set the operator to `MatchOperator.AND`.
+The words can be in any order.
+
+[source,kotlin]
+----
+include::example$FullTextSearch.kt[tag=matchOperator,indent=0]
+----
+<1> `MatchOperator` is nested in the `SearchQuery` companion object: import `com.couchbase.client.kotlin.search.SearchQuery.Companion.MatchOperator`.
+
 [#result-rows]
 == Result Rows
 
