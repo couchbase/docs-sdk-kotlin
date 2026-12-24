@@ -16,7 +16,6 @@
 
 @file:Suppress("UNUSED_VARIABLE", "unused")
 
-import com.couchbase.client.core.env.IoConfig
 import com.couchbase.client.core.service.ServiceType
 import com.couchbase.client.kotlin.Cluster
 import com.couchbase.client.kotlin.env.ClusterEnvironment
@@ -54,7 +53,7 @@ fun connectLambdaMultiple() {
 fun connectBuilder() {
 // tag::builder[]
     val envBuilder = ClusterEnvironment.builder()
-        .ioConfig(IoConfig.enableDnsSrv(false))
+        .ioConfig { io -> io.enableDnsSrv(false) }
 
     val cluster = Cluster.connect(connectionString, username, password, envBuilder)
 // end::builder[]

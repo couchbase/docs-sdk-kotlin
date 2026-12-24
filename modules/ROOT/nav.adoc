@@ -20,7 +20,7 @@
 // * xref:howtos:concurrent-async-apis.adoc[Async & Reactive APIs]
 // * xref:howtos:concurrent-document-mutations.adoc[Concurrent Document Mutations]
 // * xref:howtos:encrypting-using-sdk.adoc[Encrypting Your Data]
-// * xref:howtos:transcoders-nonjson.adoc[Transcoders & Non-JSON]
+* xref:howtos:transcoders-nonjson.adoc[]
 // * xref:howtos:working-with-collections.adoc[Working with Collections]
 //
 
@@ -31,10 +31,10 @@
 // * xref:howtos:provisioning-cluster-resources.adoc[Provisioning Cluster Resources]
 // ** xref:howtos:sdk-user-management-example.adoc[User Management]
 
-// .Errors & Diagnostics
+.Errors & Diagnostics
 // * xref:howtos:error-handling.adoc[Handling Errors]
 // * xref:howtos:collecting-information-and-logging.adoc[Logging]
-// * xref:howtos:health-check.adoc[Health Check]
+* xref:howtos:health-check.adoc[Health Check]
 // * Observability
 // ** xref:howtos:slow-operations-logging.adoc[Slow Operations Logging]
 // ** xref:howtos:observability-metrics.adoc[Metrics Reporting]
@@ -52,7 +52,6 @@
 // ** xref:concept-docs:subdocument-operations.adoc[Sub-Documents]
 // ** xref:concept-docs:xattr.adoc[XATTR & Virtual XATTR]
 // * xref:concept-docs:errors.adoc[Errors and Diagnostics]
-// ** xref:concept-docs:health-check.adoc[Health Check]
 // ** xref:concept-docs:response-time-observability.adoc[Tracing]
 // * xref:concept-docs:durability-replication-failure-considerations.adoc[Failure Considerations]
 // * xref:concept-docs:encryption.adoc[Field Level Encryption]

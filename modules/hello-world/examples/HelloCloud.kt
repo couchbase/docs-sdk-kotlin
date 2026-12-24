@@ -5,13 +5,15 @@ import kotlin.time.Duration.Companion.seconds
 
 fun main() {
     // Replace with your cluster address.
-    val address = "--your-cluster--.cloud.couchbase.com"
+    val address = "cb.<your-endpoint>.cloud.couchbase.com"
 
     val cluster = Cluster.connect(
         connectionString = "couchbases://$address", // <1>
         username = "username", // Replace with credentials
         password = "password", // of a database user account.
-    )
+    ) {
+        applyProfile("wan-development") // <2>
+    }
 
     try {
         runBlocking {

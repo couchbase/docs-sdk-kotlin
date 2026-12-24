@@ -88,7 +88,7 @@ This example shows both ways:
 ----
 include::example$Json.kt[tag=skipDataBinding,indent=0]
 ----
-<1> We will talk more about `RawJsonTranscoder` and `Content` in the <<transcoders,transcoders section>>.
+<1> To learn more about `RawJsonTranscoder` and `Content`, please read xref:howtos:transcoders-nonjson.adoc[].
 
 [CAUTION]
 ====

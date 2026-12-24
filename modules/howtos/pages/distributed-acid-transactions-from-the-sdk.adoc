@@ -23,7 +23,7 @@ the Kotlin transactions API is still "volatile", meaning it could change without
 If you are interested in trying out the developer preview of Kotlin multi-document ACID transactions,
 introduced with SDK 1.4.4, the following resources will help you to get started:
 
-* Kotlin https://docs.couchbase.com/sdk-api/couchbase-kotlin-client-1.4.4/kotlin-client/com.couchbase.client.kotlin.transactions/index.html[API Reference].
+* Kotlin https://docs.couchbase.com/sdk-api/couchbase-kotlin-client/kotlin-client/com.couchbase.client.kotlin.transactions/index.html[API Reference].
 * Intro guide in https://www.couchbase.com/forums/t/kotlin-sdk-1-4-4-adds-experimental-support-for-couchbase-transactions/39307[Couchbase Forum post].
 
 WARNING: The Kotlin transactions API is still "volatile", meaning it could change without notice as we refine it based on your feedback.

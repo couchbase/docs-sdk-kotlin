@@ -105,6 +105,13 @@ import com.couchbase.client.kotlin.Collection as CouchbaseCollection
 ----
 ====
 
+See the API reference for details:
+
+* To open a collection, use https://docs.couchbase.com/sdk-api/couchbase-kotlin-client/kotlin-client/com.couchbase.client.kotlin/-bucket/collection.html[`Bucket.collection()`] or https://docs.couchbase.com/sdk-api/couchbase-kotlin-client/kotlin-client/com.couchbase.client.kotlin/-scope/collection.html[`Scope.collection()`].
+Both return a https://docs.couchbase.com/sdk-api/couchbase-kotlin-client/kotlin-client/com.couchbase.client.kotlin/-collection/index.html[`Collection`], which has the key-value operations.
+* To create, list, and drop scopes and collections, use the https://docs.couchbase.com/sdk-api/couchbase-kotlin-client/kotlin-client/com.couchbase.client.kotlin.manager.collection/-collection-manager/index.html[`CollectionManager`] in the https://docs.couchbase.com/sdk-api/couchbase-kotlin-client/kotlin-client/com.couchbase.client.kotlin/-bucket/collections.html[`Bucket.collections`] property.
+For example, https://docs.couchbase.com/sdk-api/couchbase-kotlin-client/kotlin-client/com.couchbase.client.kotlin.manager.collection/-collection-manager/get-all-scopes.html[`getAllScopes()`] returns every scope in the bucket, with its collections.
+
 [#summary]
 == Summary
 

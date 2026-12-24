@@ -1,5 +1,5 @@
-= Client Settings for the Java SDK
-:description: pass:q[The `ClusterEnvironment` class enables you to configure Java SDK options for security, timeouts, reliability, and performance.]
+= Client Settings for the Kotlin SDK
+:description: pass:q[The `ClusterEnvironment` class enables you to configure Kotlin SDK options for security, timeouts, reliability, and performance.]
 :nav-title: Client Settings
 :page-topic-type: reference
 :page-aliases: ROOT:client-settings, ROOT:env-config
@@ -14,8 +14,8 @@ include::project-docs:partial$attributes.adoc[]
 == The Environment Builder
 
 Most client settings are related to the `ClusterEnvironment`.
-Because `ClusterEnvironment` is an immutable class, you need to configure it by using its embedded `Builder` class.
-It is designed to apply the builder arguments in a fluent fashion and then create the `ClusterEnvironment` at the very end.
+Because `ClusterEnvironment` is an immutable class, you configure it before it's created, with <<configuration-blocks,configuration blocks>> or its embedded `Builder` class.
+The builder is designed to apply its arguments in a fluent fashion and then create the `ClusterEnvironment` at the very end.
 
 .Creating a cluster with custom settings
 [source,java]
@@ -23,49 +23,40 @@ It is designed to apply the builder arguments in a fluent fashion and then creat
 include::example$ClientSettingsExample.java[tag=client_settings_1,indent=0]
 ----
 
-== Config Builders
+[#configuration-blocks]
+== Configuration Blocks
 
-Environment settings are grouped into categories, with one builder class per category.
-These builders all work in the same way, which we'll illustrate by using timeout settings as an example.
+Environment settings are grouped into categories, with one configuration block per category.
+Pass the blocks to `Cluster.connect` in a trailing lambda.
+They all work in the same way, which we'll illustrate by using timeout settings as an example.
 
-Timeout settings are configured using an instance of `TimeoutConfig.Builder`.
-The usual way to create an instance is to call a static factory method on the `TimeoutConfig` class.
-The method `TimeoutConfig.builder()` returns a builder with default settings.
-There are also static factory methods that create a builder and set a configuration value in one step.
-For example, instead of `TimeoutConfig.builder().kvTimeout(...)` you can write simply `TimeoutConfig.kvTimeout(...)`.
-
-.Creating a new timeout config builder
-[source,java]
+.Configuring timeout settings
+[source,kotlin]
 ----
-include::example$ClientSettingsExample.java[tag=client_settings_2,indent=0]
+include::example$ClientSettingsExample.kt[tag=client_settings_2,indent=0]
 ----
 
-Another way to obtain an instance of a config builder is to borrow it from the cluster environment builder.
-This technique may be useful if you're configuring the environment in stages and wish to preserve values set by a previous stage.
+A block changes the settings you assign in it, and keeps the values of the others.
 
-.Borrowing the existing timeout config builder
-[source,java]
-----
-include::example$ClientSettingsExample.java[tag=client_settings_3,indent=0]
-----
+For settings that have a system property, the name of the block matches the category in the property name.
+For example, the settings in the `timeout` block have system properties that start with `com.couchbase.env.timeout`, and the settings in the `io` block have system properties that start with `com.couchbase.env.io`.
 
-The name of the cluster environment builder method for getting and setting each config builder always matches the name of the config class.
-For example, `TimeoutConfig` is set via the environment builder's `timeoutConfig` method, `IoConfig` is set via the `ioConfig` method, and so on.
+See xref:howtos:connecting.adoc#client-settings-programmatic[Programmatic configuration] for more about these blocks.
 
 == System Properties
 
 Many client settings may also be configured by setting a Java system property.
-If a system property is set, it always takes precedence over the builder setting.
+If a system property is set, it always takes precedence over the value set in code.
 
 [#duration-values]
 .Configuration via system property
-[source,java]
+[source,kotlin]
 ----
-include::example$ClientSettingsExample.java[tag=client_settings_4,indent=0]
+include::example$ClientSettingsExample.kt[tag=client_settings_4,indent=0]
 ----
 <1> When specifying durations, `s` stands for seconds.
 Other valid qualifiers are `ns` for nanoseconds, `us` for microseconds, `ms` for milliseconds, and `m` for minutes.
-<2> The `kvTimeout` value specified via `TimeoutConfig.Builder` is overridden by the system property.
+<2> The `kvTimeout` value specified in the `timeout` block is overridden by the system property.
 In this example the actual `kvTimeout` is 10 seconds, and the `queryTimeout` is 15 seconds.
 
 TIP: System property names starting with `com.couchbase.env` are paths in a Java object graph rooted at the environment builder.
@@ -88,15 +79,15 @@ By default the client will connect to Couchbase Server using an unencrypted conn
 If you are using the Enterprise Edition, it's possible to secure the connection using TLS.
 
 .Template for configuring security settings
-[source,java]
+[source,kotlin]
 ----
-include::example$ClientSettingsExample.java[tag=client_settings_5,indent=0]
+include::example$ClientSettingsExample.kt[tag=client_settings_5,indent=0]
 ----
 
 NOTE: Unless you set `enableTls` to `true`, none of the other security settings in this section have any effect.
 
 Name: *Enabling Secure Connections*::
-Builder Method: `SecurityConfig.enableTls(boolean)`
+Configuration Block: `security { enableTls = Boolean }`
 +
 Default:  `false`
 +
@@ -104,11 +95,12 @@ System Property: `com.couchbase.env.security.enableTls`
 +
 Set this to `true` to encrypt all communication between the client and server using TLS.
 This feature requires the Enterprise Edition of Couchbase Server 3.0 or later.
-If TLS is enabled you must also specify the trusted certificates by calling exactly one of `trustCertificate`, `trustCertificates`, or `trustManagerFactory`.
+By default, the client trusts the Capella CA certificate and the CA certificates in the JVM's trust store.
+To trust other certificates, set `trust` to a `TrustSource`, such as `TrustSource.certificate`, `TrustSource.certificates`, `TrustSource.trustStore`, or `TrustSource.factory`.
 Please see the xref:howtos:managing-connections.adoc[Managing Connections] section for more details on how to set it up properly.
 
 Name: *Disabling Native TLS Provider*::
-Builder Method: `SecurityConfig.enableNativeTls(boolean)`
+Configuration Block: `security { enableNativeTls = Boolean }`
 +
 Default:  `true`
 +
@@ -119,7 +111,7 @@ If for some reason you need to disable the native provider and use the JDK's por
 If `enableTls` is  `false` then `enableNativeTls` has no effect.
 
 Name: *TLS Certificate Location*::
-Builder Method: `SecurityConfig.trustCertificate(Path)`
+Configuration Block: `security { trust = TrustSource.certificate(Path) }`
 +
 Default:  N/A
 +
@@ -129,17 +121,17 @@ Path to a file containing a single X.509 certificate to trust as a Certificate A
 See the xref:howtos:managing-connections.adoc#ssl[Connection Management] section for more details on how to set it up properly.
 
 Name: *TLS Certificates*::
-Builder Method: `SecurityConfig.trustCertificates(List<X509Certificate>)`
+Configuration Block: `security { trust = TrustSource.certificates(List<X509Certificate>) }`
 +
 Default:  N/A
 +
 System Property: N/A
 +
-If you wish to trust more than one certificate, or prefer to load the certificate yourself, then call this method to specify the certificates to trust as Certificate Authorities when establishing secure connections.
+If you wish to trust more than one certificate, or prefer to load the certificate yourself, then use this setting to specify the certificates to trust as Certificate Authorities when establishing secure connections.
 See the xref:howtos:managing-connections.adoc#ssl[Connection Management] section for more details on how to set it up properly.
 
 Name: *Custom TLS Trust Manager Factory*::
-Builder Method: `SecurityConfig.trustManagerFactory(TrustManagerFactory)`
+Configuration Block: `security { trust = TrustSource.factory(TrustManagerFactory) }`
 +
 Default:  N/A
 +
@@ -151,17 +143,16 @@ See the xref:howtos:managing-connections.adoc#ssl[Connection Management] section
 
 === I/O Options
 
-I/O settings are represented by the Java class `IoConfig`.
-The associated `ClusterEnvironement.Builder` method is called `ioConfig`.
+I/O settings are configured in the `io` block.
 
 .Template for configuring I/O settings
-[source,java]
+[source,kotlin]
 ----
-include::example$ClientSettingsExample.java[tag=client_settings_6,indent=0]
+include::example$ClientSettingsExample.kt[tag=client_settings_6,indent=0]
 ----
 
 Name: *DNS SRV Enabled*::
-Builder Method: `IoConfig.enableDnsSrv(boolean)`
+Configuration Block: `io { enableDnsSrv = Boolean }`
 +
 Default:  `true`
 +
@@ -171,17 +162,17 @@ Gets the bootstrap node list from a DNS SRV record.
 See the xref:howtos:managing-connections.adoc#using-dns-srv-records[Connection Management] section for more information on how to use it properly.
 
 Name: *Mutation Tokens Enabled*::
-Builder Method: `IoConfig.mutationTokensEnabled(boolean)`
+Configuration Block: `io { enableMutationTokens = Boolean }`
 +
 Default:  `true`
 +
-System Property: `com.couchbase.env.io.mutationTokensEnabled`
+System Property: `com.couchbase.env.io.enableMutationTokens`
 +
 Mutation tokens allow enhanced durability requirements as well as advanced {sqlpp} (formerly N1QL) querying capabilities.
 Set this to `false` if you do not require these features and wish to avoid the associated overhead.
 
 Name: *Network Resolution*::
-Builder Method: `IoConfig.networkResolution(NetworkResolution)`
+Configuration Block: `io { networkResolution = NetworkResolution }`
 +
 Default:  `auto`
 +
@@ -197,7 +188,7 @@ By default the client will use a simple matching heuristic to determine which se
 If you wish to override the heuristic, you can set this value to `default` if the client is running in the same network as the server, or `external` if the client is running in a different network.
 
 Name: *Capture Traffic*::
-Builder Method: `IoConfig.captureTraffic(ServiceType...)`
+Configuration Block: `io { captureTraffic(vararg ServiceType) }`
 +
 Default:  capture is disabled
 +
@@ -210,7 +201,7 @@ Call this method to log all traffic to the specified services.
 If no services are specified, traffic to all services is captured.
 
 Name: *Socket Keepalive*::
-Builder Method: `IoConfig.enableTcpKeepAlives(boolean)`
+Configuration Block: `io { enableTcpKeepAlives = Boolean }`
 +
 Default:  `true`
 +
@@ -219,7 +210,7 @@ System Property: `com.couchbase.env.io.enableTcpKeepAlives`
 If enabled, the client periodically sends a TCP keepalive to the server to prevent firewalls and other network equipment from dropping idle TCP connections.
 
 Name: *Socket Keepalive Interval*::
-Builder Method: `IoConfig.tcpKeepAliveTime(Duration)`
+Configuration Block: `io { tcpKeepAliveTime = Duration }`
 +
 Default:  `60s`
 +
@@ -232,23 +223,25 @@ NOTE: This setting only propagates to the OS on Linux when the epoll transport i
 On all other platforms, the OS-configured time is used (and you need to tune it there if you want to override the default interval).
 
 Name: *Key/Value Endpoints per Node*::
-Builder Method: `IoConfig.numKvConnections(int)`
+Configuration Block: `io { numKvConnections = Int }`
 +
 Default:  `1`
 +
 System Property: `com.couchbase.env.io.numKvConnections`
 +
-The number of actual endpoints (sockets) to open per node in the cluster against the Key/Value service.
-By default, for every node in the cluster one socket is opened where all traffic is pushed through.
+The number of connections (sockets) to open to the Key/Value service on each node, for each bucket that you open.
+By default, the SDK opens 1 socket per node for each open bucket, and sends all of that bucket's Key/Value traffic through it.
 That way the SDK implicitly benefits from network batching characteristics when the workload increases.
 If you suspect based on profiling and benchmarking that the socket is saturated you can think about slightly increasing it to have more "parallel pipelines".
 This might be especially helpful if you need to push large documents through it.
 The recommendation is keeping it at 1 unless there is other evidence.
+The SDK also opens 1 socket per node to fetch the cluster map, whatever the value of this setting.
+For example, with the default value and 2 open buckets, the SDK opens 3 sockets to each node.
 +
 NOTE: xref:concept-docs:durability-replication-failure-considerations.adoc#synchronous-writes[Durable Write] operations with Couchbase Server 6.5 and above require up to 16 kvEndpoints per node, for most efficient operation, unless the environment dictates something a little lower.
 
 Name: *Max HTTP Endpoints per Service per Node*::
-Builder Method: `IoConfig.maxHttpConnections(int)`
+Configuration Block: `io { maxHttpConnections = Int }`
 +
 Default:  `12`
 +
@@ -258,7 +251,7 @@ Each service (except the Key/Value service) has a separate dynamically sized poo
 This setting puts an upper bound on the number of HTTP connections in each pool.
 
 Name: *Idle HTTP Connection Timeout*::
-Builder Method: `IoConfig.idleHttpConnectionTimeout(Duration)`
+Configuration Block: `io { idleHttpConnectionTimeout = Duration }`
 +
 Default:  `4.5s`
 +
@@ -268,7 +261,7 @@ The length of time an HTTP connection may remain idle before it is closed and re
 Durations longer than 50 seconds are not recommended, since some services have a 1 minute server side idle timeout.
 
 Name: *Config Poll Interval*::
-Builder Method: `IoConfig.configPollInterval(Duration)`
+Configuration Block: `io { configPollInterval = Duration }`
 +
 Default:  `2.5s`
 +
@@ -283,16 +276,17 @@ Circuit breakers are a tool for preventing cascading failures.
 When a circuit is closed, requests are sent to the server as normal.
 If too many requests fail within a certain time window, the breaker opens the circuit, preventing requests from going through.
 
-When a circuit is open, any requests to the service immediately fail without the client even talking to the server.
+When a circuit is open, the client does not send requests to the server.
+The default retry strategy retries them until the circuit closes or they time out.
 After a "sleep delay" elapses, the next request is allowed to go through the to the server. This trial request is called a "canary."
 
 Each service has an associated circuit breaker which may be configured independently of the others.
-The `IoConfig` builder has methods for configuring the circuit breakers of each service.
+The `io` block has a nested block for the circuit breaker of each service, such as `kvCircuitBreaker`.
 
 .Template for configuring circuit breaker settings
-[source,java]
+[source,kotlin]
 ----
-include::example$ClientSettingsExample.java[tag=client_settings_7,indent=0]
+include::example$ClientSettingsExample.kt[tag=client_settings_7,indent=0]
 ----
 
 The corresponding system properties would be:
@@ -307,6 +301,19 @@ com.couchbase.env.io.kvCircuitBreaker.rollingWindow=2m
 ----
 
 For the other services, replace `kv` with `query`, `view`, `search`, `analytics`, or `manager`.
+
+With these settings, the Key/Value circuit breakers work as follows:
+
+* Each connection to a node has its own circuit breaker, which counts the operations that complete in a 2-minute window (`rollingWindow`).
+The first operation to complete after a window ends starts a new window, with the counts back at zero.
+* Each time an operation times out, the SDK checks the counts.
+If at least 45 operations (`volumeThreshold`) have completed in the window, and at least 25% of them (`errorThresholdPercentage`) timed out, the circuit opens.
+Other errors, such as a missing document, do not count as failures.
+* While the circuit is open, the SDK sends no operations over that connection.
+Connections to other nodes are not affected.
+* After 1 second (`sleepWindow`), the SDK sends the next operation as the canary.
+If the canary times out, the circuit stays open for another second.
+Otherwise, the circuit closes and the counts go back to zero.
 
 The properties of a circuit breaker are described below.
 
@@ -356,17 +363,16 @@ Most timeouts can be overridden on a per-operation basis (for example, by passin
 The values set here are used as the defaults when no per-operation timeout is specified.
 See <<duration-values, setting duration values>> under xref:#system-properties[System Properties].
 
-Timeout settings are represented by the Java class `TimeoutConfig`.
-The associated `ClusterEnvironement.Builder` method is called `timeoutConfig`.
+Timeout settings are configured in the `timeout` block.
 
 .Template for configuring timeouts
-[source,java]
+[source,kotlin]
 ----
-include::example$ClientSettingsExample.java[tag=client_settings_8,indent=0]
+include::example$ClientSettingsExample.kt[tag=client_settings_8,indent=0]
 ----
 
 Name: *Key-Value Timeout*::
-Builder Method: `TimeoutConfig.kvTimeout(Duration)`
+Configuration Block: `timeout { kvTimeout = Duration }`
 +
 Default: `2.5s` -- _but see TIP, below_
 +
@@ -378,7 +384,7 @@ This includes all commands like get(), getFromReplica() and all mutation command
 TIP: xref:concept-docs:durability-replication-failure-considerations.adoc#synchronous-writes[Durable Write operations] have their own timeout setting, `kvDurableTimeout`, see below.
 
 Name: *Key-Value Durable Operation Timeout*::
-Builder Method: `TimeoutConfig.kvDurableTimeout(Duration)`
+Configuration Block: `timeout { kvDurableTimeout = Duration }`
 +
 Default: `10s`
 +
@@ -393,7 +399,7 @@ WARNING: The `kvDurableTimeout` property is not part of the stable API and may c
 // Does it result in an ambiguous state?
 
 Name: *View Timeout*::
-Builder Method: `TimeoutConfig.viewTimeout(Duration)`
+Configuration Block: `timeout { viewTimeout = Duration }`
 +
 Default: `75s`
 +
@@ -404,7 +410,7 @@ Note that it is set to such a high timeout compared to key/value since it can af
 Also, if there is a node failure during the request the internal cluster timeout is set to 60 seconds.
 
 Name: *Query Timeout*::
-Builder Method: `TimeoutConfig.queryTimeout(Duration)`
+Configuration Block: `timeout { queryTimeout = Duration }`
 +
 Default: `75s`
 +
@@ -414,7 +420,7 @@ The Query timeout is used on all {sqlpp} query operations if not overridden by a
 Note that it is set to such a high timeout compared to key/value since it can affect hundreds or thousands of rows.
 
 Name: *Search Timeout*::
-Builder Method: `TimeoutConfig.searchTimeout(Duration)`
+Configuration Block: `timeout { searchTimeout = Duration }`
 +
 Default: `75s`
 +
@@ -424,7 +430,7 @@ The Search timeout is used on all FTS operations if not overridden by a custom t
 Note that it is set to such a high timeout compared to key/value since it can affect hundreds or thousands of rows.
 
 Name: *Analytics Timeout*::
-Builder Method: `TimeoutConfig.analyticsTimeout(Duration)`
+Configuration Block: `timeout { analyticsTimeout = Duration }`
 +
 Default: `75s`
 +
@@ -434,7 +440,7 @@ The Analytics timeout is used on all Analytics query operations if not overridde
 Note that it is set to such a high timeout compared to key/value since it can affect hundreds or thousands of rows.
 
 Name: *Connect Timeout*::
-Builder Method: `TimeoutConfig.connectTimeout(Duration)`
+Configuration Block: `timeout { connectTimeout = Duration }`
 +
 Default: `10s`
 +
@@ -445,7 +451,7 @@ If you feel the urge to change this value to something higher, there is a good c
 Connecting to the server should in practice not take longer than a second on a reasonably fast network.
 
 Name: *Disconnect Timeout*::
-Builder Method: `TimeoutConfig.disconnectTimeout(Duration)`
+Configuration Block: `timeout { disconnectTimeout = Duration }`
 +
 Default: `10s`
 +
@@ -456,7 +462,7 @@ A timeout is applied here always to make sure that your code does not get stuck 
 The default should provide enough time to drain all outstanding operations properly, but make sure to adapt this timeout to fit your application requirements.
 
 Name: *Management Timeout*::
-Builder Method: `TimeoutConfig.managementTimeout(Duration)`
+Configuration Block: `timeout { managementTimeout = Duration }`
 +
 Default: `75s`
 +
@@ -469,17 +475,16 @@ The default is quite high because some operations (such as flushing a bucket, fo
 
 The client can optionally compress documents before sending them to Couchbase Server.
 
-Compression settings are represented by the Java class `CompressionConfig`.
-The associated `ClusterEnvironement.Builder` method is called `compressionConfig`.
+Compression settings are configured in the `compression` block.
 
 .Template for configuring CompressionExample settings
-[source,java]
+[source,kotlin]
 ----
-include::example$ClientSettingsExample.java[tag=client_settings_9,indent=0]
+include::example$ClientSettingsExample.kt[tag=client_settings_9,indent=0]
 ----
 
 Name: *Enabling Compression*::
-Builder Method: `CompressionConfig.enabled`
+Configuration Block: `compression { enable = Boolean }`
 +
 Default: `true`
 +
@@ -489,7 +494,7 @@ If enabled, the client will compress documents before they are sent to Couchbase
 If this is set to `false`, the other CompressionExample settings have no effect.
 
 Name: *Document Minimum Size*::
-Builder Method: `CompressionConfig.minSize(int)`
+Configuration Block: `compression { minSize = Int }`
 +
 Default: `32`
 +
@@ -499,7 +504,7 @@ Size in bytes.
 Documents smaller than this size are never compressed.
 
 Name: *Document Minimum Compressibility*::
-Builder Method: `CompressionConfig.minRatio(double)`
+Configuration Block: `compression { minRatio = Double }`
 +
 Default: `0.83`
 +
@@ -593,7 +598,7 @@ The transcoder configured here is just the default; it can be overridden on a pe
 Name: *Request Tracer*::
 Builder Method: `requestTracer(RequestTracer)`
 +
-Default:  `ThresholdRequestTracer`
+Default:  `ThresholdLoggingTracer`
 +
 System Property: N/A
 +
@@ -641,3 +646,66 @@ You are responsible for stopping it after it is no longer needed.
 // section on wide area network support
 
 include::{version-common}@sdk:shared:partial$client-settings-wide-network.adoc[]
+
+[#configuration-profiles]
+== Configuration Profiles
+
+A configuration profile sets several client settings at once, for a common use case.
+It replaces the current values of the settings it covers, and leaves the others unchanged.
+
+CAUTION: Configuration profiles are a xref:project-docs:compatibility.adoc#interface-stability[Volatile API], and may change.
+
+[#wan-development]
+=== WAN Development
+
+The `wan-development` profile sets longer timeouts, for development or for a network with high latency.
+
+.Applying the WAN Development profile
+[source,kotlin]
+----
+include::example$ConfigurationProfiles.kt[tag=wan-development,indent=0]
+----
+
+To use a different value for one of these timeouts, set it after `applyProfile`, as this example does for `queryTimeout`.
+
+System Property: `com.couchbase.env.applyProfile`
+
+If you apply the profile with the system property, it also replaces any values that you set in code for these timeouts.
+
+.Timeouts in the WAN Development profile
+[cols="4,3,3"]
+|===
+| Setting | Default | With the Profile
+
+| `connectTimeout`
+| 10s
+| 20s
+
+| `kvTimeout`
+| 2.5s
+| 20s
+
+| `kvDurableTimeout`
+| 10s
+| 20s
+
+| `viewTimeout`
+| 75s
+| 120s
+
+| `queryTimeout`
+| 75s
+| 120s
+
+| `analyticsTimeout`
+| 75s
+| 120s
+
+| `searchTimeout`
+| 75s
+| 120s
+
+| `managementTimeout`
+| 75s
+| 120s
+|===

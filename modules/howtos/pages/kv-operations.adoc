@@ -78,6 +78,20 @@ If the collection does not have a document with this ID, the `get` method throws
 include::example$KvBasic.kt[tag=get,indent=0]
 ----
 
+[#get-or-null]
+=== Get or Null (Read)
+
+The `getOrNull` method is like `get`, but returns null if the collection does not have a document with this ID.
+Use it when you expect some documents to be missing, for example when you use Couchbase as a cache.
+
+.Reading a document that might not exist
+[source,kotlin]
+----
+include::example$KvBasic.kt[tag=getOrNull,indent=0]
+----
+
+NOTE: The `getOrNull` method is volatile, meaning it could change without notice.
+
 [#replace]
 === Replace (Update)
 
@@ -260,6 +274,7 @@ include::example$KvBasic.kt[tag=pessimisticLocking,indent=0]
 ----
 <1> The lock is automatically released (unlocked) after this duration.
 The lock time can be as short as 1 second, or as long as 30 seconds.
+If you specify 0, or more than 30 seconds, the server uses its default lock time of 15 seconds.
 <2> `replace` automatically releases the lock.
 Alternatively, you can release the lock by calling `unlock`.
 

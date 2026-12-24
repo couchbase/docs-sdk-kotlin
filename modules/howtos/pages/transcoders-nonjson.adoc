@@ -1,0 +1,216 @@
+= Transcoders & Non-JSON Documents
+:description: Use transcoders to store strings, binary data, and your own formats.
+:page-topic-type: howto
+:page-toclevels: 2
+
+include::project-docs:partial$attributes.adoc[]
+
+[abstract]
+{description}
+
+A transcoder converts a value to bytes when you write a document, and converts the bytes back to a value when you read it.
+It also sets the document's xref:concept-docs:nonjson.adoc#devguide_nonjson_itmflags[common flags], which record whether the content is JSON, a string, or binary data.
+
+[#prerequisites]
+== Before You Start
+
+You should know xref:howtos:kv-operations.adoc[how to do basic key-value operations].
+
+You should know xref:howtos:json.adoc[how the SDK converts Kotlin objects to and from JSON].
+
+The examples on this page use a `collection`, and the following imports:
+
+[source,kotlin]
+----
+include::example$Transcoders.kt[tag=imports]
+----
+
+[#default-behavior]
+== Default Behavior
+
+The default transcoder is `JsonTranscoder`.
+It uses the SDK's xref:howtos:json.adoc#json-serializer[JsonSerializer] to convert your objects to and from JSON, and sets the JSON common flags.
+
+To use a different JSON library, change the `JsonSerializer` and keep the default transcoder.
+
+[#choosing-a-transcoder]
+== Choosing a Transcoder
+
+To store data that's not JSON, or JSON that's already serialized, choose another transcoder:
+
+[cols="2,2,1"]
+|===
+| Transcoder | Accepts | Common flags
+
+| `JsonTranscoder`
+| Any type that the `JsonSerializer` supports, except `ByteArray`
+| JSON
+
+| <<raw-json-transcoder,`RawJsonTranscoder`>>
+| `String`, `ByteArray`
+| JSON
+
+| <<raw-string-transcoder,`RawStringTranscoder`>>
+| `String`
+| String
+
+| <<raw-binary-transcoder,`RawBinaryTranscoder`>>
+| `ByteArray`
+| Binary
+|===
+
+[#one-operation]
+=== Setting the Transcoder for One Operation
+
+Use the same transcoder to write a document and to read it:
+
+* To write, set the `transcoder` argument of `insert`, `upsert`, or `replace`.
+* To read, pass the transcoder to the result's `contentAs` method.
+
+The SDK does not select a transcoder from the document's common flags, so choose one for each format that you read.
+To find out how a document was stored, <<reading-flags,read its flags>>.
+
+[#whole-cluster]
+=== Setting the Transcoder for the Whole Cluster
+
+When most of your documents use the same format, set the default transcoder when you connect:
+
+[source,kotlin]
+----
+include::example$Transcoders.kt[tag=clusterTranscoder,indent=0]
+----
+
+Every key-value operation on whole documents then uses this transcoder, unless you set another transcoder for the operation.
+To read and write JSON objects, pass a `JsonTranscoder` for the operation:
+
+[source,kotlin]
+----
+include::example$Transcoders.kt[tag=jsonTranscoder,indent=0]
+----
+
+Queries, Sub-Document operations, and transactions use the `JsonSerializer`, whichever transcoder you set.
+
+[#handling-errors]
+=== Handling Transcoder Errors
+
+When you use a type that a raw transcoder does not accept, a write throws `InvalidArgumentException`, and `contentAs` throws `DecodingFailureException`.
+
+`JsonTranscoder` throws `InvalidArgumentException` for a `ByteArray`, both on a write and in `contentAs`.
+For other types, and for content that's not valid JSON, it throws the exception from the JSON library.
+
+[#raw-json-transcoder]
+== RawJsonTranscoder
+
+`RawJsonTranscoder` stores and returns JSON unchanged, without parsing it.
+Use it when your data is already in JSON format, or when you pass JSON on to another system.
+
+Make sure that the content is valid JSON before you store it, because the transcoder passes it through unchecked.
+
+[source,kotlin]
+----
+include::example$Transcoders.kt[tag=rawJson,indent=0]
+----
+
+For more information about JSON that's already serialized, see xref:howtos:json.adoc#skip-data-binding[Writing content already in JSON format].
+
+[#non-json-transcoders]
+== Non-JSON Transcoders
+
+You can store strings and binary data, such as images or https://msgpack.org[MessagePack^], with the Data Service.
+Use JSON for documents that you want to query, index, or search.
+
+[#raw-string-transcoder]
+=== RawStringTranscoder
+
+`RawStringTranscoder` stores a `String` as UTF-8 text, and sets the string common flags.
+The string is stored without the quotes and escape characters that JSON adds.
+
+[source,kotlin]
+----
+include::example$Transcoders.kt[tag=rawString,indent=0]
+----
+
+[#raw-binary-transcoder]
+=== RawBinaryTranscoder
+
+`RawBinaryTranscoder` stores a `ByteArray` unchanged, and sets the binary common flags.
+
+[source,kotlin]
+----
+include::example$Transcoders.kt[tag=rawBinary,indent=0]
+----
+
+[#content]
+== Using Content Instead of a Transcoder
+
+A `Content` object holds the bytes of a document and its flags.
+Use `Content` when you already have the bytes or text to store, or when you want to read a document's flags.
+Use a transcoder when you want `contentAs` to return your own type.
+
+When you write a `Content` object, the SDK stores its bytes and flags unchanged, without a transcoder.
+
+Create a `Content` object with `Content.json`, `Content.string`, or `Content.binary`:
+
+[source,kotlin]
+----
+include::example$Transcoders.kt[tag=content,indent=0]
+----
+
+In a xref:howtos:distributed-acid-transactions-from-the-sdk.adoc[transaction], use `Content.json` or `Content.binary`.
+
+[#reading-flags]
+=== Reading a Document's Flags
+
+When you read a document, the `content` property of the result has the stored bytes and flags.
+The common flags are the top 8 bits of the flags.
+Other bits can also be set, so compare the common flags alone:
+
+[source,kotlin]
+----
+include::example$Transcoders.kt[tag=flags,indent=0]
+----
+
+If the common flags are 0, the document has no recorded format.
+
+[#custom-transcoder]
+== Creating a Custom Transcoder
+
+Create your own transcoder to store another format.
+Implement the `Transcoder` interface, which has 2 methods for you to write:
+
+* `doEncode` converts your object to a `Content` object.
+* `decode` converts a `Content` object to the type that the caller asks for.
+
+This example stores a ledger as CSV.
+The `Ledger` class wraps the list of entries, so that the transcoder can check the type:
+
+[source,kotlin]
+----
+include::example$Transcoders.kt[tag=ledger,indent=0]
+----
+
+CSV is not JSON, so the transcoder uses `Content.binary`, which sets the binary common flags.
+The binary flags do not identify the format, so `decode` checks the CSV header:
+
+[source,kotlin]
+----
+include::example$Transcoders.kt[tag=csvTranscoder,indent=0]
+----
+
+NOTE: The example is for values without commas, quotes, or line breaks.
+Use a CSV library to handle other values.
+
+Use the custom transcoder in the same way as the others:
+
+[source,kotlin]
+----
+include::example$Transcoders.kt[tag=csv,indent=0]
+----
+
+The example prints:
+
+[source]
+----
+LedgerEntry(date=2024-08-30, account=Cash, amount=1500)
+LedgerEntry(date=2024-08-31, account=Expenses, amount=-1000)
+----
