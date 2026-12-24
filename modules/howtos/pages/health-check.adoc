@@ -17,7 +17,7 @@ The results help you tell a network problem from a database problem.
 
 You should know xref:howtos:connecting.adoc[how to connect to a Couchbase cluster].
 
-The examples on this page use a `cluster` that is ready to use.
+The examples on this page use a `cluster` that's ready to use.
 After you connect, call `waitUntilReady` so that the SDK has discovered the nodes and services to report on.
 If the cluster is not ready in time, `waitUntilReady` throws `UnambiguousTimeoutException`.
 
@@ -239,7 +239,7 @@ The following `EndpointState` values can appear in a diagnostics report:
 [#diagnostics-cluster-state]
 === Cluster State
 
-The `state` of the report summarizes all the connections in one `ClusterState` value:
+The `state` of the report summarizes all the connections in 1 `ClusterState` value:
 
 [cols="1,3"]
 |===
