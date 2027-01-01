@@ -227,6 +227,20 @@ If the query is read-only, this is an `UnambiguousTimeoutException`, and no data
 For any other query it can be an `AmbiguousTimeoutException`, which means the statement might have changed data.
 Check the data before you run the statement again.
 
+[#read-from-replica]
+== Read from Replica
+
+include::{version-common}@sdk:shared:partial$query-read-from-replica.adoc[tag=intro]
+
+[source,kotlin]
+----
+include::example$Query.kt[tag=useReplica,indent=0]
+----
+
+include::{version-common}@sdk:shared:partial$query-read-from-replica.adoc[tag=details]
+
+If the cluster runs a version earlier than Couchbase Server 7.6, the SDK throws a `FeatureNotAvailableException`.
+
 [#scan-consistency]
 == Scan Consistency
 
