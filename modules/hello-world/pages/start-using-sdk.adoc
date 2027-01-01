@@ -13,6 +13,12 @@ The Couchbase Kotlin SDK is built on top of the same high performance I/O core a
 It provides idiomatic Kotlin features like default arguments, suspend functions, and tasteful DSLs.
 
 
+In this guide, you learn how to:
+
+* <<installing-the-sdk,Add the SDK to your Gradle or Maven project>>.
+* <<hello-couchbase,Connect to Couchbase Capella or a local Couchbase Server cluster>>.
+* <<hello-couchbase,Run a {sqlpp} query, and get a document by its key>>.
+
 NOTE: From 3.9.0 on, all Couchbase JVM SDKs have an aligned version number to make it easier to users to track changes. So the version has jumped from 1.5.x to 3.9.x.
 
 
@@ -25,6 +31,7 @@ The SDK requires Kotlin 2.2.0 or later.
 * You will need Java 8 or later.
 We recommend running the latest Java LTS version with the highest patch version available.
 
+[#installing-the-sdk]
 == Installing the SDK
 
 All stable versions of the SDK are https://central.sonatype.com/artifact/com.couchbase.client/kotlin-client[available on Maven Central].
@@ -131,6 +138,7 @@ Maven::
 --
 ====
 
+[#hello-couchbase]
 == Hello Couchbase
 
 Here's an example that shows how to execute a {sqlpp} (formerly N1QL) query and get a document from the Key Value (KV) service.
