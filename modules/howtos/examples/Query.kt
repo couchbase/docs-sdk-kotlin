@@ -182,6 +182,17 @@ private suspend fun timeout(cluster: Cluster) {
 // end::timeout[]
 }
 
+private suspend fun useReplica(cluster: Cluster) {
+// tag::useReplica[]
+    val queryResult: QueryResult = cluster
+        .query(
+            statement = "SELECT * FROM `travel-sample`.inventory.airline LIMIT 10",
+            useReplica = true,
+        )
+        .execute()
+// end::useReplica[]
+}
+
 private suspend fun consistentWith(cluster: Cluster) {
 // tag::consistentWith[]
     val collection = cluster
