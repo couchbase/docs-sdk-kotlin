@@ -1,4 +1,5 @@
 = Connecting
+:page-aliases: managing-connections.adoc
 :description: Connecting to a Couchbase Server cluster and configuring client settings.
 :page-topic-type: howto
 :page-toclevels: 2
